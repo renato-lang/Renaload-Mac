@@ -1,0 +1,62 @@
+name: Build Renaload Mac
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-mac:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Instalar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependências
+        run: |
+          pip install yt-dlp pyinstaller imageio-ffmpeg Pillow setuptools
+
+      - name: Instalar FFmpeg
+        run: brew install ffmpeg
+
+      - name: Copiar FFmpeg para pasta do projeto
+        run: |
+          mkdir -p ffmpeg_bin
+          cp $(which ffmpeg) ffmpeg_bin/ffmpeg
+
+      - name: Compilar .app
+        run: |
+          python -m PyInstaller \
+            --windowed \
+            --onedir \
+            --name "Renaload" \
+            --collect-all yt_dlp \
+            --hidden-import PIL \
+            --hidden-import PIL.Image \
+            --hidden-import PIL.ImageTk \
+            --add-data "ffmpeg_bin:ffmpeg_bin" \
+            --add-data "renaload.ico:." \
+            --add-data "renaload.png:." \
+            --add-data "renaload_mascot.png:." \
+            --add-data "logo_texto.png:." \
+            ytmusic_downloader.py
+
+      - name: Compactar .app em ZIP
+        run: |
+          cd dist
+          zip -r Renaload-Mac.zip Renaload.app
+
+      - name: Publicar como Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0-mac
+          name: "Renaload — Mac"
+          files: dist/Renaload-Mac.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
