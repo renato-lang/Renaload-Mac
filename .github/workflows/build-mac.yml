@@ -7,10 +7,10 @@ on:
 
 jobs:
   build-mac:
-    runs-on: runs-on: macos-latest
+    runs-on: macos-latest
 
     steps:
-      - name: Checkout código
+      - name: Checkout codigo
         uses: actions/checkout@v4
 
       - name: Instalar Python 3.11
@@ -18,25 +18,21 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Instalar dependências Python
+      - name: Instalar dependencias Python
         run: |
           pip install --upgrade pip
           pip install yt-dlp pyinstaller imageio-ffmpeg Pillow setuptools wheel
 
-      - name: Instalar FFmpeg via Homebrew
+      - name: Instalar FFmpeg
         run: brew install ffmpeg
 
-      - name: Copiar FFmpeg para pasta do projeto
+      - name: Copiar FFmpeg
         run: |
           mkdir -p ffmpeg_bin
           cp $(which ffmpeg) ffmpeg_bin/ffmpeg
           chmod +x ffmpeg_bin/ffmpeg
 
-      - name: Verificar arquivos de imagem
-        run: |
-          ls -la *.png *.ico 2>/dev/null || echo "Sem imagens"
-
-      - name: Compilar .app
+      - name: Compilar app
         run: |
           python -m PyInstaller \
             --windowed \
@@ -47,24 +43,19 @@ jobs:
             --hidden-import PIL \
             --hidden-import PIL.Image \
             --hidden-import PIL.ImageTk \
-            --hidden-import PIL.ImageDraw \
-            --hidden-import PIL.ImageFont \
             --add-data "ffmpeg_bin:ffmpeg_bin" \
             ytmusic_downloader.py
 
-      - name: Verificar se .app foi gerado
-        run: ls -la dist/
-
-      - name: Compactar .app em ZIP
+      - name: Compactar app
         run: |
           cd dist
           zip -r Renaload-Mac.zip Renaload.app
 
-      - name: Publicar como Release
+      - name: Publicar Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1-mac
-          name: "Renaload — Mac v1.1"
+          tag_name: v1.2-mac
+          name: Renaload Mac v1.2
           files: dist/Renaload-Mac.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
