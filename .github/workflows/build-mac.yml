@@ -7,7 +7,7 @@ on:
 
 jobs:
   build-mac:
-    runs-on: macos-13
+    runs-on: runs-on: macos-latest
 
     steps:
       - name: Checkout código
